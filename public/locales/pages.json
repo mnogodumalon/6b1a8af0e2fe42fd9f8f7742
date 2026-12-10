@@ -1,0 +1,39 @@
+{
+  "pages": {
+    "en": {
+      "Alle Mieten sind bezahlt.": "All rents are paid.",
+      "Alle Räume": "All rooms",
+      "Alles bezahlt": "All paid",
+      "Alles geprüft": "All reviewed",
+      "Anfrage bestätigen": "Confirm request",
+      "Ausstattung": "Amenities",
+      "Belegung der Räume": "Room occupancy",
+      "Bestätigen": "Confirm",
+      "Bestätigt kommend": "Upcoming confirmed",
+      "Buchung erfassen": "Add booking",
+      "Bürgerhaus": "Community Center",
+      "Dauer eintragen für den Mietpreis": "Enter duration for the rental price",
+      "Geeignet für": "Suitable for",
+      "Hausmeister": "Caretaker",
+      "Hausverwaltung": "Property management",
+      "Jetzt buchen": "Book now",
+      "Keine kommenden Buchungen — der Raum ist frei.": "No upcoming bookings — the room is available.",
+      "Keine offenen Anfragen — alles geprüft.": "No open requests — all reviewed.",
+      "Lageplan": "Floor plan",
+      "Mietpreis: {0}": "Rental price: {0}",
+      "Neue Anfragen": "New requests",
+      "Neue Anfragen prüfen": "Review new requests",
+      "Noch nichts geplant": "Nothing planned yet",
+      "Nächste: {0}": "Next: {0}",
+      "Offene Zahlungen": "Outstanding payments",
+      "Stunden": "Hours",
+      "Zuletzt gereinigt": "Last cleaned",
+      "pro Stunde": "per hour",
+      "{0} Aktuell sind keine Buchungen anstehend.": "{0} There are currently no upcoming bookings.",
+      "{0} Als Nächstes: {1} am {2}.": "{0} Next: {1} on {2}.",
+      "{0} ausstehend": "{0} outstanding",
+      "{0} {1} wartet auf deine Prüfung.": "{0} {1} is awaiting your review."
+    }
+  },
+  "v": 1
+}

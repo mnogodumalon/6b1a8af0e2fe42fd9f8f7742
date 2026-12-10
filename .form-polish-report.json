@@ -1,0 +1,23 @@
+{
+  "entities": {
+    "Räume": {
+      "placeholders_set": 7,
+      "defaults_keys": [],
+      "computed_keys": [],
+      "reason": "Raum-Stammdaten ohne Datumspaar oder Mengenfeld, daher keine Formel; letzte_reinigung wird vom Schließsystem gefüllt und bekommt keinen Default."
+    },
+    "Buchungen": {
+      "placeholders_set": 11,
+      "defaults_keys": [
+        "beginn",
+        "buchungsstatus",
+        "zahlungsstatus"
+      ],
+      "computed_keys": [
+        "mietdauer_stunden",
+        "_buchung_dauer_stunden"
+      ],
+      "reason": "Dauer in Stunden aus Beginn und Ende sowie Mietpreis als Dauer mal Stundensatz des Raums, dazu eine virtuelle Dauer für die Zusammenfassung."
+    }
+  }
+}

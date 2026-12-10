@@ -1,0 +1,461 @@
+{
+  "version": 1,
+  "language": "de",
+  "understanding": {
+    "summary": "Die Gemeinde vermietet die Räume im Bürgerhaus (Großer Saal, Seminarraum, Küche) stundenweise. Vereine und Privatleute buchen ohne Login auf einer öffentlichen Seite: Sie wählen einen Raum und sehen Foto, Größe, Bestuhlung, Ausstattung, passende Veranstaltungsarten, Lageplan, letzte Reinigung und Kontakt des Hausmeisters. Dann tragen sie Beginn und Ende mit Uhrzeit, Name, Verein, Vereinswebseite (optional), E-Mail, Telefon, Anlass und die Mietdauer in Stunden ein und sehen den Mietpreis vor dem Absenden. Überschneidungen im selben Raum werden verhindert, abgesagte Buchungen geben die Zeit wieder frei, belegte Zeiten sind ohne Namen sichtbar. Die Gemeinde prüft und bestätigt die Anfragen in der Übersicht.",
+    "outside_users": [
+      {
+        "who": "Mieter (Vereine und Privatleute)",
+        "does": "wählen einen Raum, sehen belegte Zeiten, geben eine Buchungsanfrage ab und sehen den Mietpreis"
+      }
+    ],
+    "roles": [
+      "Mitarbeiter der Gemeinde (Verwaltung)",
+      "Mieter (Vereine und Privatleute)"
+    ],
+    "main_tasks": [
+      "Buchungsanfrage online abgeben",
+      "Buchungen prüfen, bestätigen oder absagen",
+      "Belegung der Räume im Blick behalten",
+      "Räume und Hausmeisterdaten pflegen"
+    ],
+    "platform_roles": [
+      {
+        "persona": "Mitarbeiter der Gemeinde (Verwaltung)",
+        "role": "datenverarbeitung",
+        "apps": [
+          "buchungen",
+          "raeume"
+        ]
+      },
+      {
+        "persona": "Leitung der Gemeinde",
+        "role": "administrator",
+        "apps": [
+          "buchungen",
+          "raeume"
+        ]
+      }
+    ],
+    "wish_kind": "plain",
+    "wish_signals": []
+  },
+  "flows": [
+    {
+      "slug": "buchung-bestaetigen",
+      "label": {
+        "de": "Buchungsanfrage bestätigen",
+        "en": "Confirm booking request"
+      },
+      "description": "Die Verwaltung prüft eine eingegangene Anfrage und bestätigt sie.",
+      "priority": "must",
+      "writes": [
+        {
+          "entity": "buchungen",
+          "op": "update",
+          "when": "always",
+          "fields": {
+            "buchungsstatus": "fixed:bestaetigt"
+          },
+          "multiple": false,
+          "needs": {},
+          "defaults": []
+        }
+      ],
+      "required": [],
+      "brief": "# Flow `buchung-bestaetigen` — Buchungsanfrage bestätigen\nDie Verwaltung prüft eine eingegangene Anfrage und bestätigt sie.\n\n## Your hook — import it, never rebuild what it owns\n`import { useBuchungBestaetigenFlow } from '@/lib/journey/flows/BuchungBestaetigen';` — generated from the Schreibliste below. It OWNS the form(s), one record search per picked field (columns and filter from the plan) and the submit plan with every fixed and derived value. You compose: `flow.forms.<entity>` for <Bound>/<Field>, `{...flow.picks.<field>.select} {...flow.pick('<field>')}` (or `flow.pickMany` for a multi pick) for <EntitySelectStep>, `flow.validateStep(n)` in StepNav.onNext, `flow.submit` + `flow.formList` for SummaryStep/SuccessStep, `flow.reset()`; what the hook does not own reads through its door `flow.port` — availability `useOccupancy(flow.port, '<entity>', { resource })`, a count `useRecordCount(flow.port, …)` — never import servicePort next to the hook. Options: `steps` (field → step), `items` (how a hit reads, per pick), `initial`, `messages`. The hook's docblock in .lane-context.md shows the exact call. This flow CHANGES a record of `buchungen`: `{...flow.picks.buchungen.select} {...flow.pick('buchungen')}` picks it, the hook prefills the form with its current values and updates THAT record — never a create step, never a list from useDashboardData. Never import servicePort, useStepForm, useJourneySubmit, useRecordSearch or useDashboardData in this page — check-intents refuses a page that uses the hook and any of them.\n\n## Steps (in this order)\n1. Offene Buchungsanfrage auswählen\n2. Raum, Zeit, Mietdauer, Mietpreis und Anlass prüfen\n3. Buchung bestätigen\n\n## Schreibliste — the ONLY writes this flow makes (the gate compares your plan steps with this list)\n- updates `buchungen`:\n    - `buchungsstatus`: fixed value `bestaetigt` — set it in the plan step's values, never ask\n\n## Reads\n- `buchungen` columns raum, beginn, ende, mietdauer_stunden, mietpreis, vorname, nachname, verein, anlass, zahlungsstatus\n\n## Success page\n- the success page offers the way back — `undo={flow.undo}` on <SuccessStep>: „Bestätigung zurücknehmen“ sets buchungsstatus=angefragt\n- shows: `buchungen.raum`, `buchungen.beginn`, `buchungen.ende`, `buchungen.buchungsstatus`\n- next flows to offer: `buchung-absagen`\n\n## Never write these — another flow or a tool owns them\n- `buchungen.zahlungsstatus` (owner: intent `buchung-absagen`)\n- `buchungen.raum` (owner: intent `buchung-erfassen`)\n- `buchungen.beginn` (owner: intent `buchung-erfassen`)\n- `buchungen.ende` (owner: intent `buchung-erfassen`)\n- `buchungen.mietdauer_stunden` (owner: intent `buchung-erfassen`)\n- `buchungen.vorname` (owner: intent `buchung-erfassen`)\n- `buchungen.nachname` (owner: intent `buchung-erfassen`)\n- `buchungen.verein` (owner: intent `buchung-erfassen`)\n- `buchungen.verein_webseite` (owner: intent `buchung-erfassen`)\n- `buchungen.email` (owner: intent `buchung-erfassen`)\n- `buchungen.telefon` (owner: intent `buchung-erfassen`)\n- `buchungen.anlass` (owner: intent `buchung-erfassen`)\n- `buchungen.mietpreis` (owner: tool `mietpreis-berechnen`)\n"
+    },
+    {
+      "slug": "buchung-absagen",
+      "label": {
+        "de": "Buchung absagen",
+        "en": "Cancel booking"
+      },
+      "description": "Die Verwaltung sagt eine Anfrage oder bestätigte Buchung ab; die Zeit wird dadurch wieder frei. Bei bereits bezahlter Miete kann der Zahlungsstatus auf erstattet gesetzt werden.",
+      "priority": "must",
+      "writes": [
+        {
+          "entity": "buchungen",
+          "op": "update",
+          "when": "always",
+          "fields": {
+            "buchungsstatus": "fixed:abgesagt"
+          },
+          "multiple": false,
+          "needs": {},
+          "defaults": []
+        },
+        {
+          "entity": "buchungen",
+          "op": "update",
+          "when": "optional",
+          "fields": {
+            "zahlungsstatus": "user"
+          },
+          "multiple": false,
+          "needs": {},
+          "defaults": []
+        }
+      ],
+      "required": [],
+      "brief": "# Flow `buchung-absagen` — Buchung absagen\nDie Verwaltung sagt eine Anfrage oder bestätigte Buchung ab; die Zeit wird dadurch wieder frei. Bei bereits bezahlter Miete kann der Zahlungsstatus auf erstattet gesetzt werden.\n\n## Your hook — import it, never rebuild what it owns\n`import { useBuchungAbsagenFlow } from '@/lib/journey/flows/BuchungAbsagen';` — generated from the Schreibliste below. It OWNS the form(s), one record search per picked field (columns and filter from the plan) and the submit plan with every fixed and derived value. You compose: `flow.forms.<entity>` for <Bound>/<Field>, `{...flow.picks.<field>.select} {...flow.pick('<field>')}` (or `flow.pickMany` for a multi pick) for <EntitySelectStep>, `flow.validateStep(n)` in StepNav.onNext, `flow.submit` + `flow.formList` for SummaryStep/SuccessStep, `flow.reset()`; what the hook does not own reads through its door `flow.port` — availability `useOccupancy(flow.port, '<entity>', { resource })`, a count `useRecordCount(flow.port, …)` — never import servicePort next to the hook. Options: `steps` (field → step), `items` (how a hit reads, per pick), `initial`, `messages`. The hook's docblock in .lane-context.md shows the exact call. This flow CHANGES a record of `buchungen`: `{...flow.picks.buchungen.select} {...flow.pick('buchungen')}` picks it, the hook prefills the form with its current values and updates THAT record — never a create step, never a list from useDashboardData. This flow CHANGES a record of `buchungen`: `{...flow.picks.buchungen.select} {...flow.pick('buchungen')}` picks it, the hook prefills the form with its current values and updates THAT record — never a create step, never a list from useDashboardData. Never import servicePort, useStepForm, useJourneySubmit, useRecordSearch or useDashboardData in this page — check-intents refuses a page that uses the hook and any of them.\n\n## Steps (in this order)\n1. Angefragte oder bestätigte Buchung auswählen\n2. Absage bestätigen\n3. Optional den Zahlungsstatus (z. B. erstattet) setzen\n\n## Schreibliste — the ONLY writes this flow makes (the gate compares your plan steps with this list)\n- updates `buchungen`:\n    - `buchungsstatus`: fixed value `abgesagt` — set it in the plan step's values, never ask\n- updates `buchungen` (only when the flow needs it):\n    - `zahlungsstatus`: the user enters it (bind it through the layer: form.field/…)\n\n## Reads\n- `buchungen` columns raum, beginn, ende, vorname, nachname, verein, buchungsstatus, zahlungsstatus\n\n## Success page\n- the review ends with ONE button per way to finish — spread `variants={flow.actions}` onto <SummaryStep>, never write your own confirm buttons: „Absagen“ sets buchungsstatus=abgesagt; „Absagen und Zahlung erstatten“ sets buchungsstatus=abgesagt, zahlungsstatus=erstattet\n- the success page offers the way back — `undo={flow.undo}` on <SuccessStep>: „Absage zurücknehmen“ sets buchungsstatus=angefragt\n- shows: `buchungen.raum`, `buchungen.beginn`, `buchungen.buchungsstatus`, `buchungen.zahlungsstatus`\n\n## Never write these — another flow or a tool owns them\n- `buchungen.raum` (owner: intent `buchung-erfassen`)\n- `buchungen.beginn` (owner: intent `buchung-erfassen`)\n- `buchungen.ende` (owner: intent `buchung-erfassen`)\n- `buchungen.mietdauer_stunden` (owner: intent `buchung-erfassen`)\n- `buchungen.vorname` (owner: intent `buchung-erfassen`)\n- `buchungen.nachname` (owner: intent `buchung-erfassen`)\n- `buchungen.verein` (owner: intent `buchung-erfassen`)\n- `buchungen.verein_webseite` (owner: intent `buchung-erfassen`)\n- `buchungen.email` (owner: intent `buchung-erfassen`)\n- `buchungen.telefon` (owner: intent `buchung-erfassen`)\n- `buchungen.anlass` (owner: intent `buchung-erfassen`)\n- `buchungen.mietpreis` (owner: tool `mietpreis-berechnen`)\n"
+    },
+    {
+      "slug": "buchung-erfassen",
+      "label": {
+        "de": "Buchung telefonisch erfassen",
+        "en": "Enter booking by phone"
+      },
+      "description": "Die Verwaltung legt eine Buchung für einen Mieter an, der nicht online gebucht hat. Der Raum darf zur gewählten Zeit nicht belegt sein.",
+      "priority": "nice",
+      "writes": [
+        {
+          "entity": "buchungen",
+          "op": "create",
+          "when": "always",
+          "fields": {
+            "raum": "picked",
+            "beginn": "user",
+            "ende": "user",
+            "mietdauer_stunden": "user",
+            "vorname": "user",
+            "nachname": "user",
+            "verein": "user",
+            "verein_webseite": "user",
+            "email": "user",
+            "telefon": "user",
+            "anlass": "user",
+            "buchungsstatus": "fixed:angefragt",
+            "zahlungsstatus": "fixed:offen"
+          },
+          "multiple": false,
+          "needs": {},
+          "defaults": []
+        }
+      ],
+      "required": [
+        "buchungen.mietdauer_stunden",
+        "buchungen.raum"
+      ],
+      "brief": "# Flow `buchung-erfassen` — Buchung telefonisch erfassen\nDie Verwaltung legt eine Buchung für einen Mieter an, der nicht online gebucht hat. Der Raum darf zur gewählten Zeit nicht belegt sein.\n\n## Your hook — import it, never rebuild what it owns\n`import { useBuchungErfassenFlow } from '@/lib/journey/flows/BuchungErfassen';` — generated from the Schreibliste below. It OWNS the form(s), one record search per picked field (columns and filter from the plan) and the submit plan with every fixed and derived value. You compose: `flow.forms.<entity>` for <Bound>/<Field>, `{...flow.picks.<field>.select} {...flow.pick('<field>')}` (or `flow.pickMany` for a multi pick) for <EntitySelectStep>, `flow.validateStep(n)` in StepNav.onNext, `flow.submit` + `flow.formList` for SummaryStep/SuccessStep, `flow.reset()`; what the hook does not own reads through its door `flow.port` — availability `useOccupancy(flow.port, '<entity>', { resource })`, a count `useRecordCount(flow.port, …)` — never import servicePort next to the hook. Options: `steps` (field → step), `items` (how a hit reads, per pick: raum), `initial`, `messages`. The hook's docblock in .lane-context.md shows the exact call. Never import servicePort, useStepForm, useJourneySubmit, useRecordSearch or useDashboardData in this page — check-intents refuses a page that uses the hook and any of them.\n\n## Steps (in this order)\n1. Raum auswählen\n2. Beginn, Ende und Mietdauer in Stunden eintragen\n3. Name, Verein, Webseite, E-Mail, Telefon und Anlass eintragen\n4. Speichern\n\n## Schreibliste — the ONLY writes this flow makes (the gate compares your plan steps with this list)\n- creates `buchungen`:\n    - `raum`: from the record the user picks in this flow — **REQUIRED in this flow** (mark it required and validate it before the step advances, whatever the app's base view says): tool `mietpreis-berechnen` → `mietpreis` cannot be built without it\n    - `beginn`: the user enters it (bind it through the layer: form.field/…)\n    - `ende`: the user enters it (bind it through the layer: form.field/…)\n    - `mietdauer_stunden`: the user enters it (bind it through the layer: form.field/…) — **REQUIRED in this flow** (mark it required and validate it before the step advances, whatever the app's base view says): tool `mietpreis-berechnen` → `mietpreis` cannot be built without it\n    - `vorname`: the user enters it (bind it through the layer: form.field/…)\n    - `nachname`: the user enters it (bind it through the layer: form.field/…)\n    - `verein`: the user enters it (bind it through the layer: form.field/…)\n    - `verein_webseite`: the user enters it (bind it through the layer: form.field/…)\n    - `email`: the user enters it (bind it through the layer: form.field/…)\n    - `telefon`: the user enters it (bind it through the layer: form.field/…)\n    - `anlass`: the user enters it (bind it through the layer: form.field/…)\n    - `buchungsstatus`: fixed value `angefragt` — set it in the plan step's values, never ask\n    - `zahlungsstatus`: fixed value `offen` — set it in the plan step's values, never ask\n\n## Reads\n- `raeume` columns bezeichnung, groesse_qm, bestuhlung, stundensatz\n\n## Checks BEFORE the write (block the submit with the message when they fail) — pass them as the hook's `check` option (fresh reads; return the message that refuses, or null): never call useJourneySubmit yourself\n- no_overlap (from=`buchungen.beginn`, to=`buchungen.ende`, resource=`buchungen.raum`, status=`buchungen.buchungsstatus`, free=`abgesagt`) — message: „Der Raum ist in dieser Zeit bereits belegt.“\n\n## Success page\n- shows: `buchungen.raum`, `buchungen.beginn`, `buchungen.ende`, `buchungen.buchungsstatus`\n- next flows to offer: `buchung-bestaetigen`\n\n## Never write these — another flow or a tool owns them\n- `buchungen.mietpreis` (owner: tool `mietpreis-berechnen`)\n"
+    }
+  ],
+  "public_pages": [
+    {
+      "slug": "raum-buchen",
+      "purpose": "Mieter wählen einen Raum und sehen Foto, Größe, Bestuhlung, Ausstattung, passende Veranstaltungsarten, Lageplan, letzte Reinigung und Hausmeister-Kontakt. Belegte Zeiten des gewählten Raums werden ohne Namen angezeigt. Sie tragen Beginn, Ende, Mietdauer in Stunden, Name, Verein, Vereinswebseite (optional), E-Mail, Telefon und Anlass ein und sehen vor dem Absenden den voraussichtlichen Mietpreis.",
+      "designed": true,
+      "view": true,
+      "publish": true,
+      "lists": [
+        {
+          "entity": "raeume",
+          "columns": [
+            "bezeichnung",
+            "foto",
+            "groesse_qm",
+            "bestuhlung",
+            "ausstattung",
+            "veranstaltungsarten",
+            "lageplan",
+            "letzte_reinigung",
+            "hausmeister_vorname",
+            "hausmeister_nachname",
+            "hausmeister_telefon",
+            "hausmeister_email",
+            "hausverwaltung_webseite"
+          ],
+          "filter": null,
+          "max_records": null
+        },
+        {
+          "entity": "buchungen",
+          "columns": [
+            "raum",
+            "beginn",
+            "ende",
+            "buchungsstatus"
+          ],
+          "filter": {
+            "mode": "all",
+            "conditions": [
+              {
+                "field": "buchungsstatus",
+                "op": "ne",
+                "value": "abgesagt"
+              }
+            ]
+          },
+          "max_records": null
+        }
+      ],
+      "creates": [
+        {
+          "entity": "buchungen",
+          "fields": {
+            "raum": "picked",
+            "beginn": "user",
+            "ende": "user",
+            "mietdauer_stunden": "user",
+            "vorname": "user",
+            "nachname": "user",
+            "verein": "user",
+            "verein_webseite": "user",
+            "email": "user",
+            "telefon": "user",
+            "anlass": "user"
+          },
+          "fixed": {
+            "buchungsstatus": "angefragt",
+            "zahlungsstatus": "offen"
+          },
+          "multiple": false,
+          "show_when": [],
+          "previews": [
+            {
+              "field": "mietpreis",
+              "formula": "applookup(raum, stundensatz) * field(mietdauer_stunden)",
+              "unheld": ""
+            }
+          ],
+          "derived": []
+        }
+      ],
+      "visitor_fields": [],
+      "page_sets": [],
+      "record_key": {},
+      "editable": {},
+      "edit_own": false,
+      "link_param": null,
+      "door_per_record": null,
+      "vote": null,
+      "entry": {
+        "entity": "buchungen",
+        "fields": [
+          {
+            "key": "beginn",
+            "required": true
+          },
+          {
+            "key": "ende",
+            "required": true
+          },
+          {
+            "key": "mietdauer_stunden",
+            "required": true
+          },
+          {
+            "key": "vorname",
+            "required": true
+          },
+          {
+            "key": "nachname",
+            "required": true
+          },
+          {
+            "key": "verein",
+            "required": false
+          },
+          {
+            "key": "verein_webseite",
+            "required": false
+          },
+          {
+            "key": "email",
+            "required": true
+          },
+          {
+            "key": "telefon",
+            "required": true
+          },
+          {
+            "key": "anlass",
+            "required": true
+          }
+        ],
+        "linkRef": null,
+        "shownRef": "raum",
+        "subject": {
+          "entity": "raeume",
+          "parentRef": null,
+          "mode": "all",
+          "conditions": [],
+          "maxRecords": null,
+          "title": "bezeichnung",
+          "body": [
+            "groesse_qm",
+            "bestuhlung",
+            "letzte_reinigung",
+            "hausmeister_vorname",
+            "hausmeister_nachname",
+            "hausmeister_telefon",
+            "hausmeister_email",
+            "hausverwaltung_webseite"
+          ],
+          "scopedByDoor": false
+        },
+        "keyField": null,
+        "deviceFields": [],
+        "entries": null,
+        "reads": {
+          "raeume": [
+            "stundensatz"
+          ]
+        },
+        "unheld": [],
+        "systemFields": [],
+        "multiRef": null,
+        "parent": null,
+        "children": null,
+        "previews": [
+          {
+            "field": "mietpreis",
+            "tree": {
+              "op": "mul",
+              "left": {
+                "kind": "applookup",
+                "ownKey": "raum",
+                "lookupKey": "stundensatz"
+              },
+              "right": {
+                "kind": "field",
+                "key": "mietdauer_stunden"
+              }
+            }
+          }
+        ],
+        "overview": null,
+        "customBlocks": [
+          {
+            "id": "belegungskalender",
+            "kind": "display",
+            "binds": "",
+            "fields": [],
+            "uses": [
+              "buchungen"
+            ],
+            "place": "before"
+          }
+        ],
+        "choices": [
+          {
+            "id": "booking",
+            "on": {
+              "part": "main",
+              "field": null
+            },
+            "source": {
+              "kind": "period",
+              "from": "beginn",
+              "to": "ende",
+              "unit": "time"
+            },
+            "taken": {
+              "entity": "buchungen",
+              "per": "raum",
+              "keys": [],
+              "period": {
+                "from": "beginn",
+                "to": "ende"
+              },
+              "free": {
+                "statusField": "buchungsstatus",
+                "freeKeys": [
+                  "abgesagt"
+                ]
+              },
+              "skip": null
+            },
+            "max": {
+              "each": 1,
+              "stock": null,
+              "perSend": null
+            }
+          }
+        ]
+      },
+      "brief": "# Public page `raum-buchen` — you draw its view\nMieter wählen einen Raum und sehen Foto, Größe, Bestuhlung, Ausstattung, passende Veranstaltungsarten, Lageplan, letzte Reinigung und Hausmeister-Kontakt. Belegte Zeiten des gewählten Raums werden ohne Namen angezeigt. Sie tragen Beginn, Ende, Mietdauer in Stunden, Name, Verein, Vereinswebseite (optional), E-Mail, Telefon und Anlass ein und sehen vor dem Absenden den voraussichtlichen Mietpreis.\n\n## The owner's words (read for what the page should feel and say — the plan above decides what it DOES)\n> Die Gemeinde vermietet drei Räume im Bürgerhaus (großer Saal, Seminarraum, Küche) stundenweise an Vereine und Privatleute. Auf der Buchungsseite wählt man einen Raum und sieht dazu Foto, Größe in m², Bestuhlungsart, Ausstattung (Beamer, Bühne, Küche …), die passenden Veranstaltungsarten, den Lageplan, wann der Raum zuletzt gereinigt wurde (Zeitstempel sekundengenau aus unserem Schließsystem) und die Kontaktdaten des Hausmeisters (Telefon, E-Mail, Webseite der Hausverwaltung). Dann Beginn und Ende mit Uhrzeit (zum Beispiel Samstag 14:00 bis 18:30), Name, Verein, Webseite des Vereins (optional), E-Mail, Telefon und Anlass. Die Mietdauer in Stunden soll der Mieter selbst eintragen, und den Mietpreis (Stundensatz mal Dauer) soll er vor dem Absenden sehen. Zwei Buchungen desselben Raums dürfen sich nicht überschneiden, auch nicht um eine halbe Stunde; abgesagte Buchungen geben die Zeit wieder frei. Die Miete soll direkt online per Karte bezahlt werden. Belegte Zeiten sollen ohne Namen sichtbar sein.\n\n## Your hook — everything the page DOES is in it\n`import { useRaumBuchenPage } from '@/lib/journey/pages/RaumBuchen';` then `const page = useRaumBuchenPage();` — reading the records, the visitor's input, the choices, the checks of the plan, the draft, the send and what was sent are GENERATED from the plan. You write ONLY how the page looks and what it says: `src/pages/public/RaumBuchenView.tsx` with `export default function RaumBuchenView()`. Nothing else, no surface fragment — the page's declaration comes from the plan.\n- The types: `.lane-context.md` → „Designed page hooks“ (`RaumBuchenPage` and the view models it returns).\n- The reference: `src/components/public/DesignedEntry.tsx` draws the same hook today and stays the page when your view fails its gates. Read it for HOW each part is wired (which block, which prop); make the page better for this visitor and this purpose, never different in what it does.\n- `page.state`: loading · unavailable · missing-link (opened without its link) · empty (nothing to choose) · open · sent — every state gets its own screen with a sentence for the visitor; `page.retry()` after unavailable.\n- `page.heading`, `page.lead` (the owner's words), `page.facts` (what the page says about its record) — and `page.entry` — the shown record, the visitor's input (`page.entry.form`, its wizard and picks), the send, what was sent, the entries so far.\n\n## What the visitor fills — `buchungen`, through `page.entry`\n- `beginn` „Beginn“ (required): `<Bound form={page.entry.form} name=… />`\n- `ende` „Ende“ (required): `<Bound form={page.entry.form} name=… />`\n- `mietdauer_stunden` „Mietdauer in Stunden“ (required): `<Bound form={page.entry.form} name=… />`\n- `vorname` „Vorname“ (required): `<Bound form={page.entry.form} name=… />`\n- `nachname` „Nachname“ (required): `<Bound form={page.entry.form} name=… />`\n- `verein` „Verein“: `<Bound form={page.entry.form} name=… />`\n- `verein_webseite` „Webseite des Vereins (optional)“: `<Bound form={page.entry.form} name=… />`\n- `email` „E-Mail“ (required): `<Bound form={page.entry.form} name=… />`\n- `telefon` „Telefon“ (required): `<Bound form={page.entry.form} name=… />`\n- `anlass` „Anlass“ (required): `<Bound form={page.entry.form} name=… />`\n- A field with a custom part (`page.entry.fieldBlock(key)`) and every `page.entry.displayBlocks` entry are drawn through `<CustomSlot>` exactly as the reference does — never redrawn by hand.\n\n## The `raeume` record the entry is about\n- When `page.entry.needsPick`, the visitor picks one of `page.entry.subjects` FIRST — draw them as the reference's subject choice does (`role=\"radio\"` buttons, `aria-checked={page.entry.picked === r.id}`, `onClick={() => page.entry.pick(r.id)}`) and mark it when `page.entry.tried && !page.entry.subject`. Without the pick the send refuses — a page that does not draw it can never be sent.\n- `page.entry.subject` is the picked or shown record — show its name where the entry speaks of it.\n\n## Built like a flow page — steps, „Prüfen“, the sent screen\n- `page.entry.wizard` is set: `steps` (the fields of each input step), `step`, `go(n)`, `check()`, `pickStep`, `kinds`, `draftKey`, `review`. Draw it like a flow page — the reference's wizard branch is the pattern to copy:\n  - `<IntentWizardShell currentStep={wizard.step} onStepChange={wizard.go} forms={[page.entry.form]} draftKey={wizard.draftKey}>` with ONE `<WizardStep label=…>` per `wizard.steps` entry, in that order — never a step of your own, never one under a condition;\n  - each input step: its fields, then `<StepNav onNext={wizard.check} />` (the record to pick on `wizard.pickStep`);\n  - `wizard.kinds[i]` says WHOSE fields step i asks: 'main' → `page.entry.form`; 'parent' → `page.entry.parent.form` (title `page.entry.parent.label`); 'children' / 'also' → `page.entry.children` / `page.entry.also`, drawn exactly as the reference draws them. A step drawn with another record's form is empty and its „Weiter“ refuses — the visitor is stuck;\n  - then the `<WizardStep label=\"Prüfen\">` with `<SummaryStep forms={[page.entry.form]} submit={page.entry.submit} variants={[{ id: 'send', label: …, confirm: () => page.entry.send() }]} />` — the send is only there;\n  - `page.state === 'sent'`: the success screen (`data-journey-success`, what was sent from `page.entry.sent`, `page.entry.another()` as a small second button `data-journey-again`) — the form is gone.\n- Never one flat form with every field: check-public and render-smoke refuse it.\n- The plan's steps (the hook holds them in this order):\n  1. „Zeit“: `beginn`, `ende`, `mietdauer_stunden`\n  2. „Anlass“: `anlass`, `verein`, `verein_webseite`\n  3. „Kontakt“: `vorname`, `nachname`, `email`, `telefon`\n- Next to the send button: `page.entry.blocked` (why the send stopped where no field says it) and `page.entry.submit.error` — each in a `role=\"alert\"` paragraph. A send that stops says why.\n\n- Step titles: `page.stepTitles[n - 1]` for input step n — as the `<WizardStep label>` (the shell draws it as the step's heading: no heading of your own, V2 on 0.0.680 showed every title twice) and on the „Weiter“ that leads to it; never „Schritt n“ where a title is given (V2 on 0.0.678).\n\n## The planned words — use them as they stand\n- These are the texts the plan decided for this page; where one is given, it is the text (translate nothing, add no second sentence that says the same):\n- the lead under the heading: „Wählen Sie Ihren Raum, prüfen Sie die freien Zeiten und senden Sie Ihre Buchungsanfrage.“\n- the sentence above the form: „Wann und wofür möchten Sie den Raum mieten?“\n- the send button: „Buchung anfragen“\n- the thanks after the send: „Danke, Ihre Anfrage ist eingegangen.“\n- the button for another entry: „Weitere Buchung anfragen“\n- label of `beginn`: „Beginn“\n- label of `ende`: „Ende“\n- label of `mietdauer_stunden`: „Mietdauer in Stunden“\n- label of `anlass`: „Anlass“\n- label of `vorname`: „Vorname“\n- label of `nachname`: „Nachname“\n- label of `verein`: „Verein“\n- label of `verein_webseite`: „Webseite des Vereins (optional)“\n- label of `email`: „E-Mail“\n- label of `telefon`: „Telefon“\n- placeholder of `beginn`: „z. B. Samstag 14:00“\n- placeholder of `ende`: „z. B. Samstag 18:30“\n- placeholder of `mietdauer_stunden`: „z. B. 4,5“\n- placeholder of `anlass`: „z. B. Vereinsfeier, Seminar, Kochkurs“\n- placeholder of `verein`: „Falls Sie für einen Verein buchen“\n- placeholder of `verein_webseite`: „https://“\n- placeholder of `email`: „name@beispiel.de“\n- placeholder of `telefon`: „Für Rückfragen“\n\n## Real examples\n- `.smoke/records.json` holds up to five real records of `raeume`, `buchungen` (`{entity: [{id, fields}]}`) when the app has some — read it ONCE to see how long names are, which fields are empty, what a date looks like. Draw for data like that; never copy a record into the page.\n\n## Rules\n- Say nothing the page does not hold: no promise (a reply, a confirmation mail, a callback, a deadline), no claim about availability, prices or rules unless it comes from the hook's data or a control the visitor sees. Wrong: „Wir melden uns innerhalb von 24 Stunden.“ Right: the planned thanks, or what `page.entry.sent` shows.\n- Never `page.base.port`, never create/update/delete, never fetch, never `@/lib/publicClient`, never useStepForm/useJourneySubmit/useLiveList/useRecordSearch/usePublicPage — check-public refuses them next to the hook.\n- No checks of your own: the hook's send refuses what the plan forbids and names the reason; show it where the reference shows it. A rule from the purpose that the hook does not hold is NOT yours to add — say nothing about it.\n- Every control a thumb presses — button, chip, radio, checkbox, stepper, a map's own controls — has a label and a hit area of at least 44 × 44 px (`min-h-11 min-w-11`); a 28 px radio is a miss on a phone.\n- The words are in the app's language, short, for a visitor who sees this page once.\n- Last step: `node scripts/check-staging.mjs .public-staging/RaumBuchenView.tsx` must print `check-staging: OK`.\n"
+    }
+  ],
+  "tools": [
+    {
+      "id": "mietpreis-berechnen",
+      "purpose": "Berechnet bei jeder neuen Buchung den Mietpreis aus dem Stundensatz des Raums und der eingetragenen Mietdauer in Stunden. Bei Änderungen wird er neu berechnet."
+    }
+  ],
+  "covered_by_platform": [
+    {
+      "wish": "Buchungen und Räume als Liste ansehen, suchen und sortieren",
+      "feature": "list_page"
+    },
+    {
+      "wish": "Räume und Hausmeisterdaten pflegen",
+      "feature": "record_form"
+    }
+  ],
+  "ownership": {
+    "buchungen": {
+      "buchungsstatus": "intent:buchung-erfassen",
+      "zahlungsstatus": "intent:buchung-erfassen",
+      "raum": "intent:buchung-erfassen",
+      "beginn": "intent:buchung-erfassen",
+      "ende": "intent:buchung-erfassen",
+      "mietdauer_stunden": "intent:buchung-erfassen",
+      "vorname": "intent:buchung-erfassen",
+      "nachname": "intent:buchung-erfassen",
+      "verein": "intent:buchung-erfassen",
+      "verein_webseite": "intent:buchung-erfassen",
+      "email": "intent:buchung-erfassen",
+      "telefon": "intent:buchung-erfassen",
+      "anlass": "intent:buchung-erfassen",
+      "mietpreis": "tool:mietpreis-berechnen"
+    }
+  },
+  "dashboard": {
+    "focus": [
+      "Neue Buchungsanfragen (Status Angefragt) zur Prüfung",
+      "Kommende bestätigte Buchungen je Raum",
+      "Offene Zahlungen (Zahlungsstatus Offen)",
+      "„Belegung der Räume“ direkt auf der Übersicht: Zeigt für jeden Raum die kommenden Buchungen (ohne abgesagte) nach Beginn sortiert, mit Beginn, Ende, Status und Zahlungsstatus. Ein Klick öffnet die Buchung",
+      "„Raum im Bürgerhaus buchen“ direkt auf der Übersicht: auswählen, passende Einträge sehen, einen Eintrag öffnen — Mieter wählen einen Raum und sehen Foto, Größe, Bestuhlung, Ausstattung, passende Veranstaltungsarten, Lageplan, letzte Reinigung und Hausmeister-Kontakt. Belegte Zeiten des gewählten Raums werden ohne Namen angezeigt. Sie tragen Beginn, Ende, Mietdauer in Stunden, Name, Verein, Vereinswebseite (optional), E-Mail, Telefon und Anlass ein und sehen vor dem Absenden den voraussichtlichen Mietpreis"
+    ],
+    "hints": [
+      "Belegung je Raum nach Beginn sortiert zeigen",
+      "Abgesagte Buchungen ausblenden, da sie die Zeit freigeben",
+      "\"Belegung der Räume\" — build it INTO the overview page: Zeigt für jeden Raum die kommenden Buchungen (ohne abgesagte) nach Beginn sortiert, mit Beginn, Ende, Status und Zahlungsstatus. Ein Klick öffnet die Buchung. Everything the records and their linked lists hold may be shown (the latest entry of a linked list too). Link to no #/intents/… address that does not exist.",
+      "\"Raum im Bürgerhaus buchen\" is NOT a flow — build it INTO the overview: the choices as filters, the matching records as a list, a click opens the record. Mieter wählen einen Raum und sehen Foto, Größe, Bestuhlung, Ausstattung, passende Veranstaltungsarten, Lageplan, letzte Reinigung und Hausmeister-Kontakt. Belegte Zeiten des gewählten Raums werden ohne Namen angezeigt. Sie tragen Beginn, Ende, Mietdauer in Stunden, Name, Verein, Vereinswebseite (optional), E-Mail, Telefon und Anlass ein und sehen vor dem Absenden den voraussichtlichen Mietpreis. Never link to #/intents/raum-buchen — no such page exists."
+    ],
+    "views": [
+      {
+        "route": "praesentation",
+        "label": {
+          "de": "Präsentation",
+          "en": "Presentation"
+        },
+        "purpose": "Auf der Buchungsseite wählt man einen Raum und sieht dazu Foto, Größe in m², Bestuhlungsart, Ausstattung (Beamer, Bühne, Küche …), die passenden Veranstaltungsarten, den Lageplan, wann der Raum zuletzt gereinigt wurde (Zeitstempel sekundengenau aus unserem Schließsystem) und die Kontaktdaten des Hau",
+        "bare": true,
+        "live_seconds": 10,
+        "reads": [
+          {
+            "entity": "raeume",
+            "columns": [],
+            "filter": null
+          },
+          {
+            "entity": "buchungen",
+            "columns": [],
+            "filter": null
+          }
+        ],
+        "contract": [
+          "Auf der Buchungsseite wählt man einen Raum und sieht dazu Foto, Größe in m², Bestuhlungsart, Ausstattung (Beamer, Bühne, Küche …), die passenden Veranstaltungsarten, den Lageplan, wann der Raum zuletzt gereinigt wurde (Zeitstempel sekundengenau aus unserem Schließsystem) und die Kontaktdaten des Hau"
+        ],
+        "shows_marked": "",
+        "edits": [],
+        "compose": []
+      }
+    ],
+    "writes": [],
+    "wishes": []
+  }
+}
