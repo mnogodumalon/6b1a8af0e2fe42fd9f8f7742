@@ -24,6 +24,10 @@ const FilesPage = lazy(() => import('@/pages/WorkbenchPage').then(m => ({ defaul
 const PublicPagesPage = lazy(() => import('@/pages/WorkbenchPage').then(m => ({ default: m.PublicPagesPage })));
 const PraesentationView = lazy(() => import('@/pages/views/PraesentationView'));
 // <custom:imports>
+const IntentBuchungBestaetigenPage = lazy(() => import('@/pages/intents/BuchungBestaetigenPage'));
+import { DashboardSkeleton } from '@/components/DashboardStates';
+const IntentBuchungAbsagenPage = lazy(() => import('@/pages/intents/BuchungAbsagenPage'));
+const IntentBuchungErfassenPage = lazy(() => import('@/pages/intents/BuchungErfassenPage'));
 // </custom:imports>
 
 // a view outside the chrome never mounts <Layout>, whose effect sets the tab title —
@@ -130,6 +134,9 @@ export default function App() {
                 <Route path="dateien/:appId/:identifier" element={<FilesPage />} />
                 <Route path="oeffentliche-seiten" element={<PublicPagesPage />} />
                 {/* <custom:routes> */}
+                <Route path="intents/buchung-bestaetigen" element={<Suspense fallback={<DashboardSkeleton />}><IntentBuchungBestaetigenPage /></Suspense>} />
+                <Route path="intents/buchung-absagen" element={<Suspense fallback={<DashboardSkeleton />}><IntentBuchungAbsagenPage /></Suspense>} />
+                <Route path="intents/buchung-erfassen" element={<Suspense fallback={<DashboardSkeleton />}><IntentBuchungErfassenPage /></Suspense>} />
                 {/* </custom:routes> */}
                 {/* An unknown hash (a bookmark from before a rebuild renamed the
                     flows, a mistyped link) must not be a blank page. */}

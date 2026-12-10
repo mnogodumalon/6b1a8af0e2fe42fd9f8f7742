@@ -20,6 +20,7 @@
 import type { ComponentType } from 'react';
 
 // <custom:intent-imports>
+import { IconCircleCheck, IconCircleX, IconPhoneCall } from '@tabler/icons-react';
 // </custom:intent-imports>
 
 export interface IntentLink {
@@ -42,6 +43,9 @@ export interface IntentLink {
 
 export const INTENTS: IntentLink[] = [
   // <custom:intents>
+  { path: '/intents/buchung-bestaetigen', label: { de: 'Buchungsanfrage bestätigen', en: 'Confirm booking request' }, icon: IconCircleCheck, description: 'Die Verwaltung prüft eine eingegangene Anfrage und bestätigt sie.' },
+  { path: '/intents/buchung-absagen', label: { de: 'Buchung absagen', en: 'Cancel booking' }, icon: IconCircleX, description: 'Die Verwaltung sagt eine Anfrage oder bestätigte Buchung ab; die Zeit wird dadurch wieder frei. Bei bereits bezahlter Miete kann der Zahlungsstatus auf erstattet gesetzt werden.' },
+  { path: '/intents/buchung-erfassen', label: { de: 'Buchung telefonisch erfassen', en: 'Enter booking by phone' }, icon: IconPhoneCall, description: 'Die Verwaltung legt eine Buchung für einen Mieter an, der nicht online gebucht hat. Der Raum darf zur gewählten Zeit nicht belegt sein.' },
   // </custom:intents>
 ];
 
@@ -52,7 +56,7 @@ export const INTENTS: IntentLink[] = [
  * purpose — a scaffold update resets it to false (self-healing if Phase 2
  * never ran).
  */
-export const INTENTS_PENDING = true;
+export const INTENTS_PENDING = false;
 
 /**
  * When the Phase-1 bundle was deployed (ISO, set by the service together with
